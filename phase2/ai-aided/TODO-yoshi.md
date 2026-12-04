@@ -3,7 +3,7 @@
 Blocked here because `akida` has no macOS wheels and the ImageNet-C subset is only on the card
 machine. Everything else in Phase II (AI-aided) runs without it.
 
-- [ ] **Run the layer export.** On the card machine, in the Phase I environment:
+- [x] **Run the layer export.** Done 4.12 (Gemini, AI record row 7). On the card machine, in the Phase I environment:
 
   ```bash
   python phase2/ai-aided/export_layer_activity.py --check
@@ -26,7 +26,7 @@ machine. Everything else in Phase II (AI-aided) runs without it.
   float-model `layers[-2].input`, 1500 rows): cosine 0.12, same as shuffled. Which model and
   layer, and which preprocessing? Add the script to the repo and one line to `aiv2/knn.py`'s
   docstring. Findings now say "unknown" instead of "quantized Keras, penultimate".
-- [ ] **Then:** `02_layer_activity.ipynb` is built (27.11, tested on synthetic data only).
+- [x] **Then:** done 4.12, `findings/02.md` (L1 not supported, reversed). `02_layer_activity.ipynb` is built (27.11, tested on synthetic data only).
   Copy `layers_activity.csv` into `phase2/ai-aided/results/`, run
   `jupyter nbconvert --to notebook --execute --inplace 02_layer_activity.ipynb`, fix what
   breaks, then write `findings/02.md` against the L1 rules in `claims.md` and re-run

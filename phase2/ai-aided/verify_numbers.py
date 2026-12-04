@@ -54,3 +54,20 @@ for (c, s), g in d.groupby(["corruption", "severity"]):
     ))
 pd.set_option("display.width", 200)
 print(pd.DataFrame(rows).round(3).to_string(index=False))
+
+# L1 (findings/02.md): straight from layers_activity.csv and the Phase I predictions.csv, no
+# parquet, no aiv2. Mean non-zero share of the last two layers, and rank AUROC of HIGH last-layer
+# share for disagreement (the notebook reports AUROC of low share = 1 - this).
+a = pd.read_csv(Path(__file__).parent / "results" / "layers_activity.csv")
+a = a[a.layer_name.isin(["separable_12", "separable_13"])]
+a = a.assign(share=a.nonzero_count / a.total_units).pivot_table(
+    index=["image_id", "corruption", "severity"], columns="layer_name", values="share")
+L = csv.set_index(["image_id", "corruption", "severity"]).join(a, how="inner")
+assert len(L) == 30_000
+rows = []
+for (c, s), g in L.groupby(["corruption", "severity"]):
+    dis = (g.keras_pred != g.akida_pred).values
+    rows.append(dict(cond=f"{c[:5]} {s}", sep12=g.separable_12.mean(), sep13=g.separable_13.mean(),
+                     sep13_dis=g.separable_13[dis].mean(), sep13_agree=g.separable_13[~dis].mean(),
+                     auc_high13=auroc(dis, g.separable_13.values)))
+print(pd.DataFrame(rows).round(3).to_string(index=False))
