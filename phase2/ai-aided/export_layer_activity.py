@@ -25,7 +25,7 @@ os.environ.setdefault("TF_USE_LEGACY_KERAS", "1")
 import akida  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from PIL import Image  # noqa: E402
+import tensorflow as tf  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 FBZ = ROOT / "Model prep" / "akidanet_imagenet_a05_224_v1.fbz"
@@ -39,8 +39,13 @@ BATCH = 100
 
 
 def load_images(paths):
-    # ImageNet-C images are already 224x224 uint8 (same as the Phase I notebook)
-    x = np.stack([np.asarray(Image.open(p).convert("RGB"), dtype=np.uint8) for p in paths])
+    # ImageNet-C images are already 224x224 uint8; decode with tf.io.decode_jpeg
+    # to match Phase 1 (akidanet-imagenetc.ipynb), as PIL's IDCT differs by up to ±4
+    # and flips borderline Akida predictions.
+    x = np.stack([
+        tf.io.decode_jpeg(tf.io.read_file(str(p)), channels=3).numpy()
+        for p in paths
+    ])
     assert x.shape[1:] == (224, 224, 3), x.shape
     return x
 
@@ -57,11 +62,44 @@ def truncated_models(n_layers):
     return models
 
 
+_STEP_CACHE = {}
+
+
+def _step_models(models):
+    """Single-layer models chained via InputData so each layer runs once per batch
+    instead of recomputing prefix layers 1..L for every L (~14x faster, bit-exact)."""
+    key = id(models)
+    if key in _STEP_CACHE:
+        return _STEP_CACHE[key]
+    full = models[-1]
+    steps = [models[0]]
+    for L in range(1, len(models)):
+        src = akida.Model(str(FBZ))
+        ref_layer = full.layers[L]
+        saved = {k: np.array(ref_layer.get_variable(k), copy=True)
+                 for k in ref_layer.get_variable_names()}
+        sm = akida.Model()
+        sm.add(akida.InputData(input_shape=ref_layer.input_dims,
+                               input_bits=ref_layer.input_bits))
+        sm.add(src.layers[L])
+        for k, v in saved.items():
+            sm.layers[-1].set_variable(k, v)
+        steps.append(sm)
+    _STEP_CACHE[key] = steps
+    return steps
+
+
 def activity(models, x):
     """nonzero_count per image for each layer -> array (n_layers, n_images)."""
+    first_call = id(models) not in _STEP_CACHE
+    steps = _step_models(models)
     out = []
-    for m in models:
-        a = np.asarray(m.forward(x))
+    a = x
+    for L, sm in enumerate(steps):
+        a = np.asarray(sm.forward(a))
+        if first_call:
+            ref0 = np.asarray(models[L].forward(x[:1]))
+            assert np.array_equal(a[:1], ref0), f"chained step != truncated model at layer {L}"
         out.append(a.reshape(len(x), -1).astype(bool).sum(1))
     return np.array(out)
 
