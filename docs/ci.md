@@ -48,7 +48,7 @@ create an Environment `akida-hw` with you as required reviewer and set `environm
 
 ## Known gaps
 
-- `requirements-akida.txt` is unpinned. Pin the versions and the Python version after the first
+- `requirements-akida.txt` is pinned (Python 3.11, versions from the Phase I card runs). Was: pin after the first
   hardware run.
 - The first green `hw` run is the hardware check. The akida API calls in
   `tests/hw/test_akida_smoke.py` follow the docs from memory and may need fixing.
