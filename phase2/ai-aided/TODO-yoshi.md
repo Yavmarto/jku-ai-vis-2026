@@ -18,7 +18,12 @@ machine. Everything else in Phase II (AI-aided) runs without it.
   the call does not exist).
   Output: `phase2/ai-aided/results/layers_activity.csv`, about 420 000 rows
   (30 000 images x 14 layers). Commit it.
-- [ ] **Ask Gabriel where the embedding comes from.** `results/akidanet_imagenetc.parquet` has a
+- [ ] **Identify the embedding source (5.12).** Not Gabriel: the parquet was made on the card
+  machine around 8.11 and the script was lost when it was wiped. The model is the Akida zoo
+  AkidaNet 0.5 (no fine-tuning), so only the variant and layer are unknown. On the card machine:
+  `TF_USE_LEGACY_KERAS=1 python phase2/ai-aided/match_embedding.py` (untested draft; compares
+  every 512-wide layer with 30 stored vectors in `results/embedding_sample.npz`). Write the
+  match into `aiv2/knn.py` and `findings/01.md`. Earlier note: `results/akidanet_imagenetc.parquet` has a
   512-d `embedding` column, but the script that wrote it is not in the repo
   (`view_eval_pipeline.py` in git history is the old MobileNet/CIFAR one). Checked 27.11: the
   values are signed and continuous, so not post-ReLU and not 4-bit quantized; and they do
