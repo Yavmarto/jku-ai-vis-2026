@@ -16,6 +16,7 @@ different answers on 21–37 % of ImageNet-C images, at almost the same accuracy
 | `verify_numbers.py` | Recomputes the headline numbers by a separate path (numpy brute-force kNN, rank AUROC) |
 | `aiv2/knn.py`, `aiv2/stats.py` | Neighbour features per condition; bootstrap AUROC intervals |
 | `export_layer_activity.py` | Per-image layer export (needs akida, Linux); run 4.12, fixes in the AI record |
+| `match_embedding.py`, `results/embedding_sample.npz` | Identifies the embedding's model and layer (needs akida; run 5.12) |
 | `TODO-yoshi.md` | What is blocked on the card machine |
 | `build_notebooks.py` | Generates both notebooks (rebuilding clears outputs, so re-execute after). Edit this file, not the `.ipynb` |
 
@@ -35,4 +36,4 @@ python verify_numbers.py
 
 - kNN technique: done, C1 supported, C2 and C3 partly supported (`findings/01.md`).
 - Layer-wise sparsity (4.12): L1 not supported, the effect is reversed (`findings/02.md`).
-- Embedding source: unknown model and layer, checked 27.11 (`aiv2/knn.py` docstring).
+- Embedding source (5.12): quantized Keras AkidaNet, `separable_13/global_avg` before the ReLU (`match_embedding.py`, `aiv2/knn.py` docstring).

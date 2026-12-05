@@ -113,4 +113,9 @@ same wrong label, using the same corruption and severity within each comparison.
 - An assumption we had marked "plausible" (embedding = quantized Keras penultimate layer) was
   wrong, and we only found out a day later by comparing against the extraction code in the repo.
   "Plausible, not proven" needs a check scheduled, not just a note.
+  **Update 5.12:** the "correction" was itself an overreach. Recomputing every candidate layer
+  (`match_embedding.py`) showed the first guess was nearly right: quantized Keras, last block,
+  pooled features *before* the ReLU (cosine 1.0000). The 27.11 check only ruled out the float
+  model, but we wrote "unknown" as if it had ruled out more. A mismatch with one alternative
+  is not evidence against the original claim; test the claim itself.
 

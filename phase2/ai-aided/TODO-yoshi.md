@@ -18,7 +18,8 @@ machine. Everything else in Phase II (AI-aided) runs without it.
   the call does not exist).
   Output: `phase2/ai-aided/results/layers_activity.csv`, about 420 000 rows
   (30 000 images x 14 layers). Commit it.
-- [ ] **Identify the embedding source (5.12).** Not Gabriel: the parquet was made on the card
+- [x] **Identify the embedding source (5.12).** Done: quantized Keras, `separable_13/global_avg`
+  (before the ReLU), cosine 1.0000 on 30/30. Not Gabriel: the parquet was made on the card
   machine around 8.11 and the script was lost when it was wiped. The model is the Akida zoo
   AkidaNet 0.5 (no fine-tuning), so only the variant and layer are unknown. On the card machine:
   `TF_USE_LEGACY_KERAS=1 python phase2/ai-aided/match_embedding.py` (untested draft; compares

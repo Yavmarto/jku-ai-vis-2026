@@ -4,15 +4,13 @@ Source: `results/akidanet_imagenetc.parquet` (data owner, 30 000 rows = 2000 ima
 conditions). Columns used: image_id, corruption, severity, true_label, cnn_pred, cnn_conf,
 akida_pred, akida_conf, embedding (512 floats).
 
-What the embedding is: a 512-d vector per image and condition, signed (about 40 % of values are
-negative) and continuous (505 222 distinct values in the first 1000 rows), so it is neither a
-post-ReLU feature nor a 4-bit quantized activation. The script that wrote the parquet is not in
-the repo. The only AkidaNet extraction code in the repo (Phase 1 - No AI/view_embeddings.ipynb,
-float model, `model.layers[-2].input`, non-negative) gives *different* vectors for the same
-1500 image/condition rows: row-wise cosine median 0.118, same as a shuffled baseline (0.115).
-So the source layer and model are unknown (question to Gabriel, TODO-yoshi.md). What is known:
-it is semantic (same-class check in notebook 01). kNN here explains where *a* CNN-side
-representation is ambiguous, not what the chip computes.
+What the embedding is (identified 5.12, `match_embedding.py`): the **quantized Keras AkidaNet
+0.5/224** (Akida zoo, 4-bit, Akida 1.0; the Phase I model before conversion), output of
+`separable_13/global_avg`, i.e. the pooled 512 features *before* the last ReLU. Cosine 1.0000
+on all 30 test images; the float model's same layer gives 0.91. That is why the values are signed
+and continuous. The chip's `separable_13` (notebook 02) is the post-ReLU 4-bit version of the
+same layer. The script that wrote the parquet was lost with the card machine (TODO-yoshi.md).
+It is semantic (same-class check in notebook 01).
 
 Neighbours are always searched *within one condition* (same corruption and severity), so
 severity cannot act as a confounder (lesson from Phase I, AI record row 3).
