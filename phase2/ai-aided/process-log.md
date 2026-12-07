@@ -1,0 +1,10 @@
+# AI-aided pair (Phase II): process log
+
+Pair: Yoshikatsu Martodihardjo (`k12512727`), Gabriel Zeisz (`k12110695`).
+Tracks Phase II steps, time spent, blockers, and verification decisions alongside `../../ai4vis/ai-interaction-record.md`.
+
+| Date | Who | Step | Time spent | Stuck on / dead ends | Decision and why |
+|---|---|---|---|---|---|
+| 07.12.2026 | Gabriel | Synced `phase2/layer-export` locally and ran Phase II verification suite (`verify_numbers.py` + custom checks) | 1.0h | First inline check script failed with `AttributeError: cnn_pred_pq` because `predictions.csv` names the column `keras_pred`. | Fixed merge column check (`m.cnn_pred`), verified 30k-row match, C2 spread, sink/non-sink agreement splits (`73.11-82.71 %` vs `47.95-70.72 %` in 9 sink conditions), `separable_12` means, and `fog 4` Spearman (`0.099697`). |
+| 07.12.2026 | Gabriel | Audited `findings/01.md`, `findings/02.md`, `claims.md`, `TODO-yoshi.md`, and `build_notebooks.py`, then rebuilt and executed notebooks | 0.5h  | `jupyter nbconvert` was missing in local venv; initial `build_notebooks.py` edit was unsaved before rebuilding, leaving `\n\n` literal in Cell 0. | Installed `nbconvert`, applied targeted fixes to `claims.md`/`01.md`/`02.md`/`TODO-yoshi.md`, saved `build_notebooks.py`, re-executed both notebooks cleanly with 300s timeout, and verified all code cells executed. |
+| 07.12.2026 | Gabriel | Updated `ai4vis/genai-reflection.md`, `ai4vis/ai-interaction-record.md`, `workload.json`, and Moodle compliance audit | 0.5h | `ai4vis/` vs `ai-interactions/` naming and stale root `README.md` touch shared team files. | Synthesized Phase I/II failure patterns and best practices (including Phase I `QFloat` crash vs `match_embedding.py`), updated own `workload.json` hours, and flagged root-level Moodle fixes for team coordination to avoid merge conflicts. |

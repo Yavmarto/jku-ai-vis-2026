@@ -3,7 +3,7 @@
 Blocked here because `akida` has no macOS wheels and the ImageNet-C subset is only on the card
 machine. Everything else in Phase II (AI-aided) runs without it.
 
-- [x] **Run the layer export.** Done 4.12 (Gemini, AI record row 7). On the card machine, in the Phase I environment:
+- [x] **Run the layer export.** Done 4.12 (Gemini, AI record row 9). On the card machine, in the Phase I environment:
 
   ```bash
   python phase2/ai-aided/export_layer_activity.py --check

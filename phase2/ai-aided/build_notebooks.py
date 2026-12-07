@@ -385,7 +385,7 @@ print(comb.round(3).to_string(index=False))
 def build_02():
     nb = nbf.v4.new_notebook()
     nb.cells = [
-        md("# Phase II (AI-aided): layer-wise activity as a spike-death proxy\\n\\n"
+        md("# Phase II (AI-aided): layer-wise activity as a spike-death proxy <br><br>"
            "Claim L1 and its decision rules: `claims.md` (fixed before the data). Data: "
            "`results/layers_activity.csv` from `export_layer_activity.py` (Akida simulator; "
            "Phase I showed simulator = card on all predictions). Run from `phase2/ai-aided/`."),

@@ -1,5 +1,9 @@
 # Reflection on GenAI usage
 
+AI-aided pairs by phase:
+- **Phase I (until ~11.11.2026):** Ammar Sjekirica (`k12142142`) and Omer Becirovic (`k12020273`).
+- **Phase II (from ~12.11.2026):** Yoshikatsu Martodihardjo (`k12512727`) and Gabriel Zeisz (`k12110695`).
+
 Failure patterns observed:
 
 - **It builds beside the contract instead of on it.** The first version invented its own schema,
@@ -21,6 +25,22 @@ Failure patterns observed:
   images per class per condition, many visible CNN−SNN differences are within noise.
 - **Overclaiming status.** "Notebooks run" meant "run on synthetic data". A hypothesis's mechanism
   was written as if it were part of the claim.
+  - **Hidden preprocessing and serialization mismatches.** In Phase II `export_layer_activity.py`,
+  the AI draft used `PIL.Image.open` while claiming equivalence to Phase I's `tf.io.decode_jpeg`,
+  shifting uint8 inputs by up to +/-4 levels and flipping borderline Akida predictions on `--check`
+  (image 0: `149` vs `669`). Similarly, in Phase I (`09.11.2026`), BrainChip `QFloat` objects
+  crashed PyArrow serialization and forced a fallback to `quantized=False`, which complicated
+  embedding provenance in Phase II.
+- **Premature "corrections" by partial exclusion.** When the Phase II parquet failed to match
+  Gabriel's Phase I float-model extraction (`cosine 0.12`), the 27.11 AI draft rewrote it as
+  "unknown model and layer, not quantized Keras penultimate." Recomputing every 512-wide layer
+  with `match_embedding.py` on 5.12 proved the original guess was nearly exact: quantized Keras
+  `separable_13/global_avg` pre-ReLU (`cosine 1.0000` on 30/30; float model `0.91`).
+- **Stale status and miscounted details in AI-drafted prose.** Independent audit caught a stale
+  "blocked" label and missing table verdicts in `claims.md`, a wrong AI record reference (`row 7`
+  instead of `row 9`), an unescaped `\n\n` in `build_notebooks.py`, and missing severity/sink-subset
+  scope qualifiers in `findings/01.md` (`0.003-0.008` at severity 1 only; `48-71%` non-sink
+  agreement in the 9 sink conditions only).
 
 Emerging best practices:
 
@@ -35,6 +55,11 @@ Emerging best practices:
 - Separate what was tested from the suspected mechanism in every hypothesis.
 - Review the AI's output against a checklist (schema, names, scales, uncertainty, provenance).
   That review is what caught the problems here, not the AI.
+- Separate rule stress-testing from published evidence: synthetic data is valid for catching
+  broken decision rules before a real export exists (as in L1 rules (c) and (d)), provided
+  synthetic plots are discarded and every assertion is re-run on real data (`--check`).
+- Recompute headline numbers independently (`verify_numbers.py`) and audit every markdown claim,
+  cross-reference, and scope qualifier directly against executed notebook stdout.
 
 ## Phase I comparison of the two pairs
 
@@ -118,4 +143,28 @@ same wrong label, using the same corruption and severity within each comparison.
   pooled features *before* the ReLU (cosine 1.0000). The 27.11 check only ruled out the float
   model, but we wrote "unknown" as if it had ruled out more. A mismatch with one alternative
   is not evidence against the original claim; test the claim itself.
+
+## Phase II reflection (AI-aided pair: Yoshikatsu Martodihardjo, Gabriel Zeisz)
+
+After switching roles on 12.11.2026, we applied Phase I's lessons up front: Claude inspected all
+branches and schemas before generating code, flagged that `akida` lacked macOS wheels and that
+the ImageNet-C subset sat on the wiped card server, and avoided mock views. Instead, we ran
+kNN and confidence analyses on the existing 512-d parquet embeddings (`01_knn_embedding.ipynb`),
+staged `export_layer_activity.py` with fail-loud `--check` assertions, and used Gemini on the
+card server to fix the PIL vs `tf.io.decode_jpeg` mismatch and cut export runtime from ~138 min
+to ~16 min (`layers_activity.csv`, 450,000 rows).
+
+Two verification steps made the biggest difference:
+- **Pre-registering rules on synthetic data without keeping synthetic views:** Testing
+  `02_layer_activity.ipynb` on a temporary synthetic CSV on 27.11 exposed a floor effect in L1
+  rule (c) and a degenerate 0.50 AUROC on constant layers in rule (d) before any real data ran;
+  all synthetic artifacts were deleted immediately.
+- **Closing provenance and prose drift (`QFloat` -> `match_embedding.py` -> peer audit):**
+  Recomputing candidate layers resolved the mismatch between Gabriel's Phase I `quantized=False`
+  workaround and the parquet (`separable_13/global_avg` pre-ReLU, `cosine 1.0000`), and a
+  subsequent audit against notebook stdout fixed `claims.md`, `findings/01.md`/`02.md`, and
+  `build_notebooks.py`.
+
+*(Phase II comparison with the human-only pair -- Ammar Sjekirica and Omer Becirovic -- to be
+added once both pairs' Phase II repositories and findings are finalized before 09.12.2026.)*
 
