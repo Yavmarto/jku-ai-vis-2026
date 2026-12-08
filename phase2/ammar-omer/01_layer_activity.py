@@ -9,10 +9,21 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from common import (
+    COL,
+    COND,
+    CORRUPTIONS,
+    EARLY,
+    FIG,
+    KEY,
+    LAST_SPATIAL,
+    SEVERITIES,
+    activity,
+    auroc_ci,
+    boot_mean,
+    predictions,
+)
 from scipy.stats import mannwhitneyu
-
-from common import (COL, COND, CORRUPTIONS, EARLY, FIG, KEY, LAST_SPATIAL, SEVERITIES,
-                    activity, auroc_ci, boot_mean, predictions)
 
 FIG.mkdir(parents=True, exist_ok=True)
 pd.set_option("display.width", 160)
@@ -58,8 +69,8 @@ def paired(col, c, s0=1, s1=5):
     b = d[(d.corruption == c) & (d.severity == s1)].set_index("image_id")[col]
     diff = (b - a.reindex(b.index)).values
     mean, lo, hi = boot_mean(diff)
-    return dict(corruption=c, sev1=a.mean(), sev5=b.mean(), diff=mean, lo=lo, hi=hi,
-                rel=b.mean() / a.mean() - 1)
+    return {"corruption": c, "sev1": a.mean(), "sev5": b.mean(), "diff": mean, "lo": lo, "hi": hi,
+                "rel": b.mean() / a.mean() - 1}
 
 a1 = pd.DataFrame([paired(LAST_SPATIAL, c) for c in CORRUPTIONS])
 print(a1.round(4).to_string(index=False))
@@ -101,7 +112,7 @@ rows = []
 for (c, s), g in d.groupby(COND):
     for L in LAYERS:
         a, lo, hi = auroc_ci(g.disagree, -g[L], b=300 if L != LAST_SPATIAL else 1000)
-        rows.append(dict(corruption=c, severity=s, layer=L, auc=a, lo=lo, hi=hi))
+        rows.append({"corruption": c, "severity": s, "layer": L, "auc": a, "lo": lo, "hi": hi})
 a3 = pd.DataFrame(rows)
 t = a3[a3.layer == LAST_SPATIAL]
 print(t.round(3).to_string(index=False))
@@ -129,9 +140,9 @@ rows = []
 for c in CORRUPTIONS:
     g = d[(d.corruption == c) & (d.severity == 5)]
     x, y = g[g.both_same_sink][LAST_SPATIAL], g[~g.both_same_sink][LAST_SPATIAL]
-    rows.append(dict(corruption=c, n_sink=len(x), sink_share=x.mean(), other_share=y.mean(),
-                     p_less=mannwhitneyu(x, y, alternative="less").pvalue,
-                     p_greater=mannwhitneyu(x, y, alternative="greater").pvalue))
+    rows.append({"corruption": c, "n_sink": len(x), "sink_share": x.mean(), "other_share": y.mean(),
+                     "p_less": mannwhitneyu(x, y, alternative="less").pvalue,
+                     "p_greater": mannwhitneyu(x, y, alternative="greater").pvalue})
 a4 = pd.DataFrame(rows)
 print(a4.to_string(index=False, float_format=lambda v: f"{v:.4g}"))
 A4 = a4.set_index("corruption").loc["gaussian_noise", "p_less"] < 0.01

@@ -11,13 +11,23 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from common import (
+    COL,
+    CORRUPTIONS,
+    FIG,
+    KEY,
+    LAST_SPATIAL,
+    ROOT,
+    SALIENCY,
+    SEVERITIES,
+    activity,
+    boot_mean,
+    predictions,
+)
 from scipy.stats import mannwhitneyu, spearmanr
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import GroupKFold, cross_val_predict
-
-from common import (COL, CORRUPTIONS, FIG, KEY, LAST_SPATIAL, ROOT, SALIENCY, SEVERITIES,
-                    activity, boot_mean, predictions)
 
 FIG.mkdir(parents=True, exist_ok=True)
 pd.set_option("display.width", 160)
@@ -131,9 +141,9 @@ rows = []
 for c in CORRUPTIONS:
     g = s[s.corruption == c]
     a, dz = g[~g.disagree].sim_cnnans.dropna(), g[g.disagree].sim_cnnans.dropna()
-    rows.append(dict(corruption=c, n_agree=len(a), n_dis=len(dz), med_agree=a.median(),
-                     med_dis=dz.median(), gap=a.median() - dz.median(),
-                     p=mannwhitneyu(a, dz, alternative="greater").pvalue))
+    rows.append({"corruption": c, "n_agree": len(a), "n_dis": len(dz), "med_agree": a.median(),
+                     "med_dis": dz.median(), "gap": a.median() - dz.median(),
+                     "p": mannwhitneyu(a, dz, alternative="greater").pvalue})
 s1 = pd.DataFrame(rows)
 print(s1.to_string(index=False, float_format=lambda x: f"{x:.3g}"))
 S1 = bool((s1.med_dis >= 0.7).all() and (s1.gap < 0.10).all())
@@ -166,7 +176,7 @@ for c in CORRUPTIONS:
         g = s[s.corruption == c].pivot(index="image_id", columns="severity", values=f"stab_{m}")
         diff = (g[5] - g[2]).dropna()
         mean, lo, hi = boot_mean(diff)
-        rows.append(dict(corruption=c, model=m, sev2=g[2].mean(), sev5=g[5].mean(), diff=mean, lo=lo, hi=hi))
+        rows.append({"corruption": c, "model": m, "sev2": g[2].mean(), "sev5": g[5].mean(), "diff": mean, "lo": lo, "hi": hi})
 s2 = pd.DataFrame(rows)
 print(s2.round(3).to_string(index=False))
 ok_drop = (s2.hi < 0).all()
@@ -196,8 +206,8 @@ for c in ("gaussian_noise", "contrast", "fog"):
     for m, sink in (("cnn", "cnn_sink"), ("snn", "snn_sink")):
         a, b = g[g[sink]][f"focus_{m}"].dropna(), g[~g[sink]][f"focus_{m}"].dropna()
         pv = mannwhitneyu(a, b, alternative="less").pvalue if len(a) and len(b) else np.nan
-        rows.append(dict(corruption=c, model=m, n_sink=len(a), focus_sink=a.median(),
-                         focus_other=b.median(), p=pv))
+        rows.append({"corruption": c, "model": m, "n_sink": len(a), "focus_sink": a.median(),
+                         "focus_other": b.median(), "p": pv})
 s3 = pd.DataFrame(rows)
 print(s3.to_string(index=False, float_format=lambda x: f"{x:.3g}"))
 S3 = bool((s3[s3.corruption != "fog"].p < 0.01).all())
@@ -215,8 +225,8 @@ for c in CORRUPTIONS:
     g = s[(s.corruption == c) & (s.severity >= 3)]
     for m in ("cnn", "snn"):
         lo_, hi_ = g[g.q12 == 0][f"stab_{m}"].dropna(), g[g.q12 == 3][f"stab_{m}"].dropna()
-        rows.append(dict(corruption=c, model=m, stab_lowact=lo_.mean(), stab_highact=hi_.mean(),
-                         p=mannwhitneyu(lo_, hi_, alternative="less").pvalue))
+        rows.append({"corruption": c, "model": m, "stab_lowact": lo_.mean(), "stab_highact": hi_.mean(),
+                         "p": mannwhitneyu(lo_, hi_, alternative="less").pvalue})
 x1 = pd.DataFrame(rows)
 print(x1.to_string(index=False, float_format=lambda x: f"{x:.3g}"))
 X1 = bool(all((x1[x1.model == m].p < 0.01).sum() >= 2 for m in ("cnn", "snn")))
@@ -244,7 +254,7 @@ rows = []
 for c in CORRUPTIONS:
     g = s[s.corruption == c].dropna(subset=["sim_cnnans"])
     y = g.disagree.values
-    res = dict(corruption=c)
+    res = {"corruption": c}
     for name, cols in (("similarity", ["sim_cnnans"]), ("activity", [LAST_SPATIAL]),
                        ("both", ["sim_cnnans", LAST_SPATIAL])):
         X = g[cols].values

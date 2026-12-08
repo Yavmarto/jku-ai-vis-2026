@@ -26,10 +26,10 @@ from pathlib import Path
 os.environ.setdefault("TF_USE_LEGACY_KERAS", "1")
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
-import akida  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-import tensorflow as tf  # noqa: E402
+import akida
+import numpy as np
+import pandas as pd
+import tensorflow as tf
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
