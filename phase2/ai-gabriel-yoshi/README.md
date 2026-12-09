@@ -17,10 +17,10 @@ different answers on 21–37 % of ImageNet-C images, at almost the same accuracy
 | `aiv2/knn.py`, `aiv2/stats.py` | Neighbour features per condition; bootstrap AUROC intervals |
 | `export_layer_activity.py` | Per-image layer export (needs akida, Linux); run 4.12, fixes in the AI record |
 | `match_embedding.py`, `results/embedding_sample.npz` | Identifies the embedding's model and layer (needs akida; run 5.12) |
-| `TODO-yoshi.md` | What is blocked on the card machine |
 | `build_notebooks.py` | Generates both notebooks (rebuilding clears outputs, so re-execute after). Edit this file, not the `.ipynb` |
 
-Figures: `../../figures/phase2_ai/` (PNG, plus `umap_interactive.html` with hover).
+Figures: `../../figures/phase2_ai/` (PNG, `umap_interactive.html` with hover, and
+`linked_view.html`: brush a region of the map, linked panels compare it with the whole condition).
 
 ## Run (from this folder)
 

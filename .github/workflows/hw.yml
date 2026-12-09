@@ -6,8 +6,9 @@ name: hw
 # Serialization: keep exactly one runner registered with the `akida` label; its jobs run one at a
 # time. A workflow `concurrency` group is not used because GitHub keeps only one pending run per
 # group and cancels older pending ones, which would drop pushes from other members.
+# Push trigger removed 09.12: the card server was wiped and no runner is registered, so push runs
+# only queued forever. Start it by hand once a runner is back.
 on:
-  push:
   workflow_dispatch:
 
 permissions:

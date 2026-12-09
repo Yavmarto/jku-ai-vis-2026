@@ -3,7 +3,7 @@
 Brute-force cosine neighbours with numpy and a rank-based AUROC (Mann-Whitney U), so a bug in
 the notebook path does not repeat here. Prints one table; compare it with findings/01.md.
 
-    python phase2/ai-aided/verify_numbers.py
+    python phase2/ai-gabriel-yoshi/verify_numbers.py
 """
 from pathlib import Path
 
@@ -22,7 +22,7 @@ def auroc(pos, score):
 
 
 d = pd.read_parquet(ROOT / "results" / "akidanet_imagenetc.parquet")
-csv = pd.read_csv(ROOT / "Phase 1 - No AI" / "results_card" / "predictions.csv")
+csv = pd.read_csv(ROOT / "phase1" / "gabriel-yoshi" / "results_card" / "predictions.csv")
 m = d.merge(csv, on=["image_id", "corruption", "severity"], suffixes=("", "_csv"))
 assert len(m) == 30_000
 assert (m.cnn_pred == m.keras_pred).all() and (m.akida_pred == m.akida_pred_csv).all()

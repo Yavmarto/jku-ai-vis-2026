@@ -1,6 +1,6 @@
 """Cut a small ImageNet / ImageNet-C subset out of the big archives.
 
-The AkidaNet notebooks (Phase 1 - No AI/akidanet-imagenetc-card.ipynb and -sim.ipynb) only need the first N images of
+The AkidaNet notebooks (phase1/gabriel-yoshi/akidanet-imagenetc.ipynb, card or simulator) only need the first N images of
 every class for each condition, so there is no need to unpack ~50 GB on the machine with the card.
 Run this once where the archives are, then copy the small output folder to the card machine.
 

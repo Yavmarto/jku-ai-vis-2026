@@ -15,14 +15,16 @@ ours is different.
 | `02_saliency.ipynb` / `.py` | Technique 2 and the combination (S1–S3, X1, X2). Needs `results/saliency.npz` |
 | `common.py` | Loading, sink definition, bootstrap helpers |
 | `findings/01.md` | Findings of technique 1 |
+| `findings/02.md` | Findings of technique 2 and the combination (X1, X2) |
+| `process-log.md` | Steps, time spent, dead ends |
 
 Figures: `../../figures/phase2_ammar_omer/`. The `.py` files are the source (jupytext percent
 format). After editing one, rebuild with `jupytext --to ipynb <file>.py` and re-execute.
 
 ## Data
 
-- Activity: `phase2/ai-aided/results/layers_activity.csv` (the other pair's simulator export, not copied).
-- Answers: `Phase 1 - No AI/results_card/predictions.csv`.
+- Activity: `phase2/ai-gabriel-yoshi/results/layers_activity.csv` (the other pair's simulator export, not copied).
+- Answers: `phase1/gabriel-yoshi/results_card/predictions.csv`.
 - Saliency: `results/saliency.npz` (written by `export_saliency.py`): 200 images (seed 0) x 15
   conditions; `occ` (n, model[CNN, SNN], target[label, CNN answer, SNN answer], 7, 7) and `gcam`
   (n, target, 7, 7), plus both answers and top-1 − top-2 score margins.

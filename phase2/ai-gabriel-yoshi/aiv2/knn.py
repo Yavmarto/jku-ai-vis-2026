@@ -9,7 +9,7 @@ What the embedding is (identified 5.12, `match_embedding.py`): the **quantized K
 `separable_13/global_avg`, i.e. the pooled 512 features *before* the last ReLU. Cosine 1.0000
 on all 30 test images; the float model's same layer gives 0.91. That is why the values are signed
 and continuous. The chip's `separable_13` (notebook 02) is the post-ReLU 4-bit version of the
-same layer. The script that wrote the parquet was lost with the card machine (TODO-yoshi.md).
+same layer. The script that wrote the parquet was lost with the card machine.
 It is semantic (same-class check in notebook 01).
 
 Neighbours are always searched *within one condition* (same corruption and severity), so

@@ -7,8 +7,8 @@ from sklearn.metrics import roc_auc_score
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-ACTIVITY = ROOT / "phase2" / "ai-aided" / "results" / "layers_activity.csv"
-PRED = ROOT / "Phase 1 - No AI" / "results_card" / "predictions.csv"
+ACTIVITY = ROOT / "phase2" / "ai-gabriel-yoshi" / "results" / "layers_activity.csv"
+PRED = ROOT / "phase1" / "gabriel-yoshi" / "results_card" / "predictions.csv"
 SALIENCY = HERE / "results" / "saliency.npz"
 FIG = ROOT / "figures" / "phase2_ammar_omer"
 

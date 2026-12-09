@@ -1,7 +1,7 @@
 """Generates the Phase II notebook (cells kept as code so they are reviewable in diffs).
 Findings text lives in findings/01.md and is pasted into the last cell.
 
-    python phase2/ai-aided/build_notebooks.py
+    python phase2/ai-gabriel-yoshi/build_notebooks.py
 """
 from pathlib import Path
 
@@ -194,7 +194,7 @@ INTERACTIVE = '''# Interactive version for exploration: hover shows the image an
 import plotly.express as px
 from plotly.subplots import make_subplots
 
-H = pd.read_csv(knn.ROOT / "phase1" / "ai-aided" / "aiv" / "imagenet_hierarchy.csv")
+H = pd.read_csv(knn.ROOT / "phase1" / "ai-ammar-omer" / "aiv" / "imagenet_hierarchy.csv")
 name = H.set_index("label").name
 panels = [("gaussian_noise", 3), ("contrast", 5), ("fog", 5)]
 fig = make_subplots(rows=1, cols=3, subplot_titles=[f"{c} {s}" for c, s in panels])
@@ -219,6 +219,101 @@ fig.write_html(FIG / "umap_interactive.html", include_plotlyjs="cdn")
 print("wrote", FIG / "umap_interactive.html")
 '''
 
+LINKED = '''# Linked view: brush a region of the map, the side panels compare the selected images with the
+# whole condition. Joins both Phase II techniques per image: confidence and neighbour consensus
+# (notebook 01) and chip activity in separable_12 / separable_13 (notebook 02, the other pair's
+# A1-A4). Exploratory: a brushed region is picked by eye, so nothing seen here is a test.
+# Standalone HTML (Vega-Lite via CDN), no kernel needed.
+import altair as alt
+
+for c in knn.CORRUPTIONS:                      # all 15 conditions, reuse the 9 from above
+    for s in knn.SEVERITIES:
+        if (c, s) not in maps:
+            g = f[(f.corruption == c) & (f.severity == s)]
+            E = knn.unit(np.vstack(d.loc[g.index, "embedding"].values))
+            maps[(c, s)] = (g, umap.UMAP(n_neighbors=15, min_dist=.1, metric="cosine",
+                                         random_state=0).fit_transform(E))
+
+act = pd.read_csv(knn.ROOT / "phase2" / "ai-gabriel-yoshi" / "results" / "layers_activity.csv")
+act = act[act.layer_name.isin(["separable_12", "separable_13"])]
+act = (act.assign(share=act.nonzero_count / act.total_units)
+          .pivot_table(index=["image_id", "corruption", "severity"], columns="layer_name",
+                       values="share").reset_index())
+
+rows = []
+for (c, s), (g, xy) in maps.items():
+    rows.append(pd.DataFrame(dict(
+        condition=f"{c} {s}", image_id=g.image_id.values, corruption=c, severity=s,
+        x=xy[:, 0].round(3), y=xy[:, 1].round(3),
+        true=name[g.true_label].values, cnn=name[g.cnn_pred].values,
+        snn=name[g.akida_pred].values, conf=g.cnn_conf.round(3).values,
+        consensus=g.consensus.round(3).values, disagree=g.disagree.astype(int).values,
+        sink=g.in_sink.astype(int).values,
+        status=np.where(g.agree, "agree", "disagree"))))
+L = pd.concat(rows).merge(act, on=["image_id", "corruption", "severity"], how="left")
+assert L.separable_12.notna().all() and len(L) == 30_000
+L["status"] = np.where(L.sink == 1, L.status + ", sink answer", L.status)
+L = L.drop(columns=["image_id", "corruption", "severity"]).round(4)
+
+conds = [f"{c} {s}" for c in knn.CORRUPTIONS for s in knn.SEVERITIES]
+cond = alt.selection_point(fields=["condition"], value="contrast 5",
+                           bind=alt.binding_select(options=conds, name="Condition "))
+brush = alt.selection_interval(encodings=["x", "y"])
+base = alt.Chart(L).transform_filter(cond)
+STATUS = alt.Scale(domain=["agree", "agree, sink answer", "disagree", "disagree, sink answer"],
+                   range=["#c7c7c7", "#7f7f7f", "#f58518", "#b9431a"])
+
+umap_v = base.mark_circle(size=14).encode(
+    x=alt.X("x:Q", axis=None), y=alt.Y("y:Q", axis=None),
+    color=alt.Color("status:N", scale=STATUS, legend=alt.Legend(orient="bottom", title=None)),
+    opacity=alt.condition(brush, alt.value(.85), alt.value(.12)),
+    tooltip=["true", "cnn", "snn", "conf", "consensus", "separable_12", "separable_13"],
+).add_params(cond, brush).properties(width=430, height=430,
+    title="UMAP of the CNN embedding (drag to select, double-click to clear)")
+
+GROUP = alt.Scale(domain=["whole condition", "selection"], range=["#9e9e9e", "#4C78A8"])
+
+def both(chart_fn):
+    """The same panel for the whole condition (grey) and the brushed selection (blue)."""
+    return alt.layer(chart_fn(base.transform_calculate(group="'whole condition'")),
+                     chart_fn(base.transform_filter(brush).transform_calculate(group="'selection'")))
+
+def density(field, title):
+    return both(lambda b: b.transform_density(field, groupby=["group"], as_=[field, "density"])
+                .mark_line().encode(x=alt.X(f"{field}:Q", title=title), y=alt.Y("density:Q",
+                axis=None), color=alt.Color("group:N", scale=GROUP, title=None))
+                ).properties(width=220, height=110)
+
+rates = both(lambda b: b.transform_fold(["disagree", "sink"], as_=["what", "v"])
+             .mark_bar().encode(y=alt.Y("what:N", title=None), yOffset="group:N",
+                                x=alt.X("mean(v):Q", title="share of images",
+                                        scale=alt.Scale(domain=[0, 1])),
+                                color=alt.Color("group:N", scale=GROUP, title=None))
+             ).properties(width=220, height=110)
+
+pairs = (base.transform_filter(brush).transform_filter("datum.disagree == 1")
+         .transform_calculate(pair="datum.cnn + ' -> ' + datum.snn")
+         .transform_aggregate(n="count()", groupby=["pair"])
+         .transform_window(rank="row_number()", sort=[alt.SortField("n", order="descending")])
+         .transform_filter("datum.rank <= 10")
+         .mark_bar(color="#f58518").encode(x=alt.X("n:Q", title="images"),
+                                           y=alt.Y("pair:N", sort="-x", title=None))
+         .properties(width=220, height=170, title="Top CNN -> SNN answer pairs (disagreements)"))
+
+panels = alt.vconcat(
+    alt.hconcat(rates.properties(title=["Disagreement and sink answers",
+                                     "grey: whole condition, blue: selection"]),
+                density("conf", "CNN confidence (C1)")),
+    alt.hconcat(density("consensus", "neighbour consensus (C3)"),
+                density("separable_12", "separable_12 share (A1, A4)")),
+    alt.hconcat(density("separable_13", "separable_13 share (L1)"), pairs))
+view = alt.hconcat(umap_v, panels).properties(
+    title="Phase II linked view: what distinguishes a region of the embedding?"
+).resolve_scale(color="independent")
+view.save(FIG / "linked_view.html")
+print("wrote", FIG / "linked_view.html", f"({len(L)} rows)")
+'''
+
 
 def build():
     nb = nbf.v4.new_notebook()
@@ -226,7 +321,7 @@ def build():
         md("# Phase II (AI-aided): kNN in embedding space\n\n"
            "Claims and decision rules: `claims.md`. Data: `results/akidanet_imagenetc.parquet` "
            "(card run; predictions identical to `results_card/predictions.csv`). "
-           "Run from `phase2/ai-aided/`."),
+           "Run from `phase2/ai-gabriel-yoshi/`."),
         code(SETUP),
         md("## 0. Embedding sanity check"),
         code(CHECK),
@@ -239,6 +334,9 @@ def build():
         md("## Maps"),
         code(UMAP),
         code(INTERACTIVE),
+        md("## Linked view (exploratory)\n\nBrush a region of the map; the panels compare it "
+           "with the whole condition. Output: `figures/phase2_ai/linked_view.html`."),
+        code(LINKED),
         md(findings("01")),
     ]
     nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3",
@@ -388,7 +486,7 @@ def build_02():
         md("# Phase II (AI-aided): layer-wise activity as a spike-death proxy <br><br>"
            "Claim L1 and its decision rules: `claims.md` (fixed before the data). Data: "
            "`results/layers_activity.csv` from `export_layer_activity.py` (Akida simulator; "
-           "Phase I showed simulator = card on all predictions). Run from `phase2/ai-aided/`."),
+           "Phase I showed simulator = card on all predictions). Run from `phase2/ai-gabriel-yoshi/`."),
         code(L_SETUP),
         md("## Activity per layer and severity"),
         code(L_HEAT),

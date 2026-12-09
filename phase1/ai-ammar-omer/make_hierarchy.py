@@ -3,7 +3,7 @@ a coarse group, and its WordNet hypernym path. Run once; the CSV is committed so
 notebooks do not need nltk.
 
     pip install nltk && python -m nltk.downloader wordnet
-    python phase1/ai-aided/make_hierarchy.py "Phase 1 - No AI/results_card/predictions.csv"
+    python phase1/ai-ammar-omer/make_hierarchy.py "phase1/gabriel-yoshi/results_card/predictions.csv"
 
 Groups are the first matching WordNet ancestor in GROUPS (order matters: dog before mammal,
 vehicle before artifact). Labels are the index of the wnid in sorted order (checked).

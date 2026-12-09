@@ -4,17 +4,17 @@ Question (Phase I, finding 1): the quantized Keras AkidaNet (CNN) and its Akida 
 differ by at most ~1 point in accuracy, yet give different classes for 21–37 % of images. Why?
 
 Written **7.12, before any plot or statistic of ours.** We had read the other pair's
-`phase2/ai-aided/findings/02.md`, so A1 tests a pattern they saw *after* fixing their rules
+`phase2/ai-gabriel-yoshi/findings/02.md`, so A1 tests a pattern they saw *after* fixing their rules
 (the die-off in `separable_12`). On the same data that is a check of their number with a rule
 fixed in advance, not independent evidence. Everything else is new. Verdicts follow the rules
 below and are filled in afterwards; any rule changed after seeing data is marked as such.
 
 ## Data and definitions
 
-- Activity: `phase2/ai-aided/results/layers_activity.csv` (Akida simulator, 2000 images x 15
+- Activity: `phase2/ai-gabriel-yoshi/results/layers_activity.csv` (Akida simulator, 2000 images x 15
   conditions x 15 layers). `share = nonzero_count / total_units`, per image and layer. The
   classifier (layer 14) is left out: it outputs potentials, not activations.
-- Answers: `Phase 1 - No AI/results_card/predictions.csv`. `disagree = keras_pred != akida_pred`.
+- Answers: `phase1/gabriel-yoshi/results_card/predictions.csv`. `disagree = keras_pred != akida_pred`.
 - Sink class: a class that takes >= 5 % of the CNN's answers in a condition (the other pair's
   definition, so results can be compared).
 - Saliency: see technique 2. 95 % intervals are percentile bootstrap over images, 1000 resamples.

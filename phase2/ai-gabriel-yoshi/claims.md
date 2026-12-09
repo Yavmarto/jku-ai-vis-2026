@@ -2,7 +2,7 @@
 
 Phase I described *where* the quantized Keras AkidaNet (CNN) and its Akida conversion (SNN)
 diverge. Phase II tries to explain it. Each claim below tests a **suspected mechanism** that
-Phase I wrote down but did not test (`phase1/ai-aided/hypotheses.md`).
+Phase I wrote down but did not test (`phase1/ai-ammar-omer/hypotheses.md`).
 
 **Honesty note:** C1–C3 were fixed after a short prototype over the per-condition AUROCs (AI
 record, Phase II row 3). The mechanisms themselves come from Phase I and were written before any

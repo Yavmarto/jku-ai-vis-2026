@@ -42,7 +42,7 @@ Final presentation: the last two lab sessions are live presentations. A random s
 3. Report accuracy per corruption and severity, and the drop relative to clean accuracy.
 4. Report measured on-chip energy per inference for the converted model, from the AKD1000 power meter (`model.statistics`, mJ/frame including floor power). The Keras baseline runs on the CPU and has no on-chip energy; if we report anything for it, label the method and do not compare the two as if measured alike.
 
-Outputs: `accuracy.csv` (`model, corruption, severity, n_images, top1`), `agreement.csv` (`corruption, severity, n_images, agreement`), `energy.csv` (`model, corruption, severity, energy_per_inference, source`) and `predictions.csv` (`image_id, corruption, severity, label, keras_pred, akida_pred`). Currently in `Phase 1 - No AI/results_card/` (AKD1000) and `results_sim/` (simulator). Both pairs read these files; neither pair runs the models in its own notebooks.
+Outputs: `accuracy.csv` (`model, corruption, severity, n_images, top1`), `agreement.csv` (`corruption, severity, n_images, agreement`), `energy.csv` (`model, corruption, severity, energy_per_inference, source`) and `predictions.csv` (`image_id, corruption, severity, label, keras_pred, akida_pred`). Currently in `phase1/gabriel-yoshi/results_card/` (AKD1000) and `results_sim/` (simulator). Both pairs read these files; neither pair runs the models in its own notebooks.
 
 ## Phase II: layer-wise activity as a spike-death proxy
 
@@ -89,14 +89,14 @@ Group decision on the exact stack. The `akida` package has a software simulator,
 
 ## Risks and checks
 
-- **Hardware check:** done 05.11. AkidaNet maps to the AKD1000, `predict` returns class scores, and `model.statistics` reports energy per frame (about 84-85 mJ/frame including floor power on the ImageNet-C runs). See `Model prep/akidanet-model-prep.ipynb` and `Phase 1 - No AI/run_card.log`.
+- **Hardware check:** done 05.11. AkidaNet maps to the AKD1000, `predict` returns class scores, and `model.statistics` reports energy per frame (about 84-85 mJ/frame including floor power on the ImageNet-C runs). See `Model prep/akidanet-model-prep.ipynb` and `phase1/gabriel-yoshi/run_card.log`.
 - **Energy:** measured for the converted model only. The quantized Keras baseline runs on the CPU, so "on-chip energy for both" is not possible. If the baseline gets an energy number, label the method and do not compare the two as if measured alike. The near-constant mJ/frame across conditions is mostly floor power; check whether the dynamic part varies before reading anything into it.
 - **Card vs Keras agreement is about 0.75-0.8 on fog 1.** Disagreements are conversion rounding on images where Keras's top two classes are nearly tied. Top-1 accuracy matches to within about half a point. This divergence is the Phase I subject, not a bug.
 - **"SNN-converted":** MetaTF converts a quantized CNN into an event-based Akida model with low-bit integer activations. It is not a classic spiking network. Use the phrase as the course framing, but describe precisely what the chip does.
 - **Environment:** the card runs used Python 3.11, TensorFlow 2.19.1, akida/cnn2snn 2.19.3, quantizeml 1.2.5, akida_models 1.14.2, with `TF_USE_LEGACY_KERAS=1`. Keep `requirements-akida.txt` pinned to these.
 - **Single machine:** the chip is in one server. Export data early so the group does not wait on it.
 - **Rasters:** not promised. Only attempted if easy.
-- **Public repo vs self-hosted runner:** the midpoint needs a public GitHub repo, but `docs/ci.md` advises against self-hosted runners on public repos. Before making it public, remove the `hw.yml` runner or restrict it (environment approval, no fork triggers), and keep the course PDFs and transcripts out. `Research/` holds those and is not tracked.
+- **Public repo vs self-hosted runner:** the midpoint needs a public GitHub repo, but GitHub advises against self-hosted runners on public repos. Before making it public, remove the `hw.yml` runner or restrict it (environment approval, no fork triggers), and keep the course PDFs and transcripts out. `Research/` holds those and is not tracked.
 - **Phase I depth:** a table of scores is not enough. Each pattern needs an explanation (why a cluster is dense, whether it has sub-clusters, what distinguishes it). Plan the questions before plotting.
 
 ## Plan to the final
@@ -133,7 +133,7 @@ The Moodle entry still names MobileNetV2/ResNet-18 on CIFAR-10-C. Update the exi
 
 ## Message for the group chat
 
-> Hi all! Model change: MobileNetV2 does not convert for the AKD1000 (Akida 1.0), so we use BrainChip's pretrained quantized AkidaNet on ImageNet-C instead of CIFAR-10-C. No training needed. We compare the quantized Keras AkidaNet with its converted version on the card, under fog, noise and contrast at 5 severities. Phase I: find where the two models diverge (confusion matrices, projections, accuracy and confidence, on-chip energy per inference). Phase II: explain it with layer-wise activity as a proxy for "spike death". AI4VIS: we log prompts and decisions while ChatGPT/Claude help us build the views, and report failure patterns and best practices. **You need no hardware.** Card and simulator results are in `Phase 1 - No AI/results_card/` and `results_sim/` on the `yoshi-phase-1` branch. Please point your views at those files. I will update the Moodle entry.
+> Hi all! Model change: MobileNetV2 does not convert for the AKD1000 (Akida 1.0), so we use BrainChip's pretrained quantized AkidaNet on ImageNet-C instead of CIFAR-10-C. No training needed. We compare the quantized Keras AkidaNet with its converted version on the card, under fog, noise and contrast at 5 severities. Phase I: find where the two models diverge (confusion matrices, projections, accuracy and confidence, on-chip energy per inference). Phase II: explain it with layer-wise activity as a proxy for "spike death". AI4VIS: we log prompts and decisions while ChatGPT/Claude help us build the views, and report failure patterns and best practices. **You need no hardware.** Card and simulator results are in `phase1/gabriel-yoshi/results_card/` and `results_sim/` on the `yoshi-phase-1` branch. Please point your views at those files. I will update the Moodle entry.
 
 ## Sources and gaps
 

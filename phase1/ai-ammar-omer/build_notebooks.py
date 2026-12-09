@@ -1,7 +1,7 @@
 """Generates the three view notebooks (kept as code so the cells are reviewable in diffs).
 Findings text lives in findings/*.md and is pasted into the last cell of each notebook.
 
-    python phase1/ai-aided/build_notebooks.py
+    python phase1/ai-ammar-omer/build_notebooks.py
 """
 from pathlib import Path
 
@@ -109,7 +109,7 @@ nb1.cells = [
     md("# 01 Divergence: same accuracy, different answers\n\n"
        "Quantized Keras AkidaNet (CNN) vs the same weights converted and run on the **AKD1000** (SNN), "
        "2000 ImageNet-C images (2 per class), fog / Gaussian noise / contrast, severities 1–5. "
-       "Data: `Phase 1 - No AI/results_card/` (Yoshi's run). All intervals 95 %.\n\n"
+       "Data: `phase1/gabriel-yoshi/results_card/` (Yoshi's run). All intervals 95 %.\n\n"
        "With 1000 classes and 2 images each, class-level confusion is noise, so classes are grouped "
        "into 14 WordNet groups (`aiv/imagenet_hierarchy.csv`) and distances between predictions are "
        "measured along the WordNet tree. Tests H1–H4 in `hypotheses.md`."),

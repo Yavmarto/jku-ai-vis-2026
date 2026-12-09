@@ -1,8 +1,8 @@
 """Load the AkidaNet / ImageNet-C results produced by the data owner (Yoshi's notebooks).
 
 Source folders (read-only for us):
-    Phase 1 - No AI/results_card/   AKD1000 run: predictions, accuracy, agreement, energy
-    Phase 1 - No AI/results_sim/    software simulator run: same files + layers.csv (layer specs)
+    phase1/gabriel-yoshi/results_card/   AKD1000 run: predictions, accuracy, agreement, energy
+    phase1/gabriel-yoshi/results_sim/    software simulator run: same files + layers.csv (layer specs)
 
 predictions.csv: image_id (wnid/file), corruption, severity, label, keras_pred, akida_pred.
 2000 ImageNet val images (2 per class, 1000 classes), fog / gaussian_noise / contrast at
@@ -15,8 +15,8 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-RESULTS = {"card": ROOT / "Phase 1 - No AI" / "results_card",
-           "sim": ROOT / "Phase 1 - No AI" / "results_sim"}
+RESULTS = {"card": ROOT / "phase1" / "gabriel-yoshi" / "results_card",
+           "sim": ROOT / "phase1" / "gabriel-yoshi" / "results_sim"}
 CORRUPTIONS = ["fog", "gaussian_noise", "contrast"]
 SEVERITIES = [1, 2, 3, 4, 5]
 OUTCOMES = ["both right", "only CNN right", "only SNN right", "both wrong, same",

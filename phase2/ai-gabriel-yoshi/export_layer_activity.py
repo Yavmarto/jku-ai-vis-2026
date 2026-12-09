@@ -1,9 +1,7 @@
-"""Per-image, per-layer activity of the converted AkidaNet (Akida simulator). DRAFT, UNTESTED.
+"""Per-image, per-layer activity of the converted AkidaNet (Akida simulator).
 
-Written by Claude without akida installed (no macOS wheels), so the akida calls below are not
-verified. Run `--check` first: it stops with an AssertionError if any assumption is wrong.
 
-Output: phase2/ai-aided/results/layers_activity.csv with the schema from the proposal:
+Output: phase2/ai-gabriel-yoshi/results/layers_activity.csv with the schema from the proposal:
     image_id, corruption, severity, layer_index, layer_name, nonzero_count, total_units
 
 How: for each layer L, a copy of the .fbz model is cut after L with `pop_layer()`, and
@@ -12,8 +10,8 @@ activity. Simulator only: Phase I showed the card and the simulator give identic
 on all 30 000 rows, and the simulator needs no card time.
 
     # on the card machine, env from README (TF_USE_LEGACY_KERAS=1, akida 2.19.3)
-    python phase2/ai-aided/export_layer_activity.py --check            # 8 images, asserts
-    python phase2/ai-aided/export_layer_activity.py                    # all 15 conditions
+    python phase2/ai-gabriel-yoshi/export_layer_activity.py --check            # 8 images, asserts
+    python phase2/ai-gabriel-yoshi/export_layer_activity.py                    # all 15 conditions
 """
 import argparse
 import csv
@@ -30,8 +28,8 @@ import tensorflow as tf  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 FBZ = ROOT / "Model prep" / "akidanet_imagenet_a05_224_v1.fbz"
 C_DIR = ROOT / "data" / "imagenet_subset" / "imagenet-c"
-PRED = ROOT / "Phase 1 - No AI" / "results_card" / "predictions.csv"
-LAYERS = ROOT / "Phase 1 - No AI" / "results_sim" / "layers.csv"
+PRED = ROOT / "phase1" / "gabriel-yoshi" / "results_card" / "predictions.csv"
+LAYERS = ROOT / "phase1" / "gabriel-yoshi" / "results_sim" / "layers.csv"
 OUT = Path(__file__).resolve().parent / "results" / "layers_activity.csv"
 CORRUPTIONS = ["fog", "gaussian_noise", "contrast"]
 SEVERITIES = [1, 2, 3, 4, 5]

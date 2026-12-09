@@ -5,3 +5,9 @@ markers = ["hw: needs the AKD1000 card (self-hosted runner only)"]
 [tool.ruff]
 line-length = 100
 extend-exclude = [".venv"]
+
+[tool.ruff.lint.per-file-ignores]
+# TF_USE_LEGACY_KERAS must be set before TensorFlow is imported
+"Model prep/check_forward_vs_predict.py" = ["E402"]
+"phase1/gabriel-yoshi/export_h1_scores.py" = ["E402"]
+"phase2/ammar-omer/export_saliency.py" = ["E402"]

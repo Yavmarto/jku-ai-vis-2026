@@ -8,7 +8,8 @@ and on the 10 BrainChip demo images.
 Run on the card machine from ~/akida-try in akida-env, with nothing else holding /dev/akida0:
     python check_forward_vs_predict.py
 """
-import os, re
+import os
+import re
 os.environ["TF_USE_LEGACY_KERAS"] = "1"
 
 import numpy as np
@@ -69,5 +70,6 @@ for idx in range(0, 1000, 10):
     f = sorted(os.listdir(os.path.join(FOG_DIR, wnids[idx])))[0]
     img = tf.io.decode_jpeg(tf.io.read_file(os.path.join(FOG_DIR, wnids[idx], f)), channels=3).numpy()
     assert img.shape == (224, 224, 3), img.shape
-    xs.append(img); ys.append(idx)
+    xs.append(img)
+    ys.append(idx)
 compare("100 fog/1 images", np.stack(xs).astype(np.uint8), np.array(ys))

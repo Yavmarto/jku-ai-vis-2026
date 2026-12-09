@@ -2,7 +2,7 @@
 # # 01 Layer-wise activity (technique 1)
 #
 # Claims A1–A4 in `claims.md` (written before this notebook was run). Share = non-zero units /
-# all units of a layer, per image. Data: `phase2/ai-aided/results/layers_activity.csv`
+# all units of a layer, per image. Data: `phase2/ai-gabriel-yoshi/results/layers_activity.csv`
 # (Akida simulator) joined with the Phase I card answers.
 
 # %%

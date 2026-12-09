@@ -8,10 +8,10 @@ The data owner produces the results. We only read them:
 
 | Folder | What |
 |---|---|
-| `../../Phase 1 - No AI/results_card/` | AKD1000 run: `predictions.csv`, `accuracy.csv`, `agreement.csv`, `energy.csv` |
-| `../../Phase 1 - No AI/results_sim/` | Simulator run, the same files plus `layers.csv` (layer specs) |
+| `../../phase1/gabriel-yoshi/results_card/` | AKD1000 run: `predictions.csv`, `accuracy.csv`, `agreement.csv`, `energy.csv` |
+| `../../phase1/gabriel-yoshi/results_sim/` | Simulator run, the same files plus `layers.csv` (layer specs) |
 
-Tool use is logged in `../../ai4vis/ai-interaction-record.md`. Only Claude has been used so far.
+Tool use is logged in `../../ai4vis/ai-interaction-record.md`. Only Claude was used in Phase I.
 
 ## Files
 

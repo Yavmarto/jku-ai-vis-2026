@@ -1,6 +1,6 @@
 """Which model and layer made the 512-d `embedding` in results/akidanet_imagenetc.parquet?
 
-The generating script is lost (see TODO-yoshi.md). This recomputes every 512-wide layer output
+The generating script is lost (wiped card machine). This recomputes every 512-wide layer output
 of the candidate models on 30 stored images (results/embedding_sample.npz, 2 per condition,
 taken from the parquet) and prints the cosine similarity to the stored vectors. The right
 candidate scores about 1.0. Cosine ignores scale, so a rescaled copy still matches.
@@ -9,8 +9,8 @@ Candidates: the Akida zoo AkidaNet 0.5/224 (the Phase I model, Model prep), as
   quantized Keras (4-bit, Akida 1.0), float Keras, and the converted .fbz (Akida simulator).
 Every layer whose output has 512 values per image is tried, before and after activations.
 
-DRAFT by Claude, not run (akida has no macOS wheels). Run on the card machine, env akida-jku:
-    TF_USE_LEGACY_KERAS=1 python phase2/ai-aided/match_embedding.py
+Run on the card machine, env akida-jku:
+    TF_USE_LEGACY_KERAS=1 python phase2/ai-gabriel-yoshi/match_embedding.py
 """
 import os
 from pathlib import Path
